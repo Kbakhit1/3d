@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد التصميم الداخلي بالذكاء الاصطناعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: auto;
+        }
+        @media (min-width: 1024px) {
+            .main-container {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            border: 1px solid #e5e7eb;
+        }
+        .form-select, .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-select:focus, .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 10px rgba(0,0,0,0.1);
+        }
+        .generate-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4f46e5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .drop-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .drop-zone.dragover {
+            background-color: #eef2ff;
+            border-color: #4f46e5;
+        }
+        .drop-zone img {
+            max-height: 100px;
+            margin: 0 auto 1rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="main-container">
+        <!-- لوحة التحكم -->
+        <aside class="card flex flex-col gap-6">
+            <div class="text-center">
+                <h1 class="text-2xl font-bold text-gray-900">حوّل رؤيتك إلى واقع</h1>
+                <p class="text-gray-600 mt-2">ارفع مخطط غرفتك، حدد خياراتك، ودع الذكاء الاصطناعي يبدع.</p>
+            </div>
+
+            <!-- منطقة رفع الملفات -->
+            <div>
+                <label class="font-semibold mb-2 block text-gray-700">1. ارفع المخطط (2D)</label>
+                <div id="drop-zone" class="drop-zone">
+                    <div id="upload-prompt">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        <p class="mt-2 text-sm text-gray-600"><span class="font-semibold text-indigo-600">انقر للرفع</span> أو اسحب الملف هنا</p>
+                        <p class="text-xs text-gray-500">PNG, JPG, WEBP</p>
+                    </div>
+                    <div id="image-preview" class="hidden"></div>
+                </div>
+                <input type="file" id="file-input" class="hidden" accept="image/png, image/jpeg, image/webp">
+            </div>
+
+            <!-- إعدادات التصميم -->
+            <div class="space-y-4">
+                <h2 class="font-semibold text-gray-700">2. حدد إعدادات التصميم</h2>
+                <div>
+                    <label for="room-type" class="text-sm font-medium text-gray-700">نوع الغرفة</label>
+                    <select id="room-type" class="form-select mt-1">
+                        <option value="great area">المنطقة الرئيسية (Great Area)</option>
+                        <option value="living room">غرفة معيشة</option>
+                        <option value="dining room">غرفة طعام</option>
+                        <option value="kitchen">مطبخ</option>
+                        <option value="bedroom">غرفة نوم</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="design-style" class="text-sm font-medium text-gray-700">ستايل التصميم</label>
+                    <select id="design-style" class="form-select mt-1">
+                        <option value="Modern">مودرن</option>
+                        <option value="Classic">كلاسيك</option>
+                        <option value="Bohemian">بوهيمي</option>
+                        <option value="Farmhouse">ريفي</option>
+                        <option value="Scandinavian">اسكندنافي</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- حقل مفتاح API -->
+            <div>
+                <label for="api-key-input" class="font-semibold mb-2 block text-gray-700">3. أدخل مفتاح الـ API</label>
+                <input type="password" id="api-key-input" class="form-input text-left" placeholder="AIza...................">
+                <p class="text-xs text-gray-500 mt-1">
+                    مطلوب مفتاح من
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-indigo-600 hover:underline">Google AI Studio</a>.
+                </p>
+            </div>
+
+            <!-- زر الإنشاء -->
+            <div class="mt-auto pt-4">
+                <button id="generate-btn" class="generate-btn">
+                    <span id="btn-text">إنشاء التصميم</span>
+                    <span id="btn-loader" class="hidden loader" style="width:28px; height:28px; border-width:3px; margin:auto;"></span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- منطقة عرض النتائج -->
+        <main id="result-container" class="card flex items-center justify-center min-h-[60vh] lg:min-h-full">
+            <div id="placeholder" class="text-center text-gray-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-16 w-16" width="44" height="44" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 18l10 -10l0 6l6 0" /><path d="M12 20h-5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5" /></svg>
+                <h2 class="mt-4 text-xl font-medium">التصميم سيظهر هنا</h2>
+            </div>
+            <div id="loading-state" class="hidden text-center">
+                <div class="loader"></div>
+                <p class="mt-4 font-semibold text-indigo-600">جاري إنشاء تصميمك...</p>
+            </div>
+             <div id="error-state" class="hidden text-center text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <p class="mt-2 font-semibold">عذرًا، حدث خطأ ما.</p>
+                <p id="error-message" class="text-sm"></p>
+            </div>
+            <img id="result-image" src="" alt="التصميم الذي تم إنشاؤه" class="hidden w-full h-full object-contain rounded-lg"/>
+        </main>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const imagePreview = document.getElementById('image-preview');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const generateBtn = document.getElementById('generate-btn');
+        const btnText = document.getElementById('btn-text');
+        const btnLoader = document.getElementById('btn-loader');
+        const apiKeyInput = document.getElementById('api-key-input');
+        
+        const placeholder = document.getElementById('placeholder');
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+        const errorMessage = document.getElementById('error-message');
+        const resultImage = document.getElementById('result-image');
+
+        let uploadedFileAsBase64 = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFile(files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length > 0) handleFile(e.target.files[0]); });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) { alert('الرجاء رفع ملف صورة فقط.'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedFileAsBase64 = e.target.result.split(',')[1];
+                imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview"><p class="text-xs text-center">${file.name}</p>`;
+                uploadPrompt.classList.add('hidden');
+                imagePreview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        generateBtn.addEventListener('click', generateDesign);
+
+        async function generateDesign() {
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) { alert('الرجاء إدخال مفتاح Google AI Studio API الخاص بك.'); return; }
+            if (!uploadedFileAsBase64) { alert('الرجاء رفع صورة المخطط أولاً.'); return; }
+
+            const roomType = document.getElementById('room-type').value;
+            const designStyle = document.getElementById('design-style').value;
+
+            const userPrompt = `
+                Use the attached professional floor plan as an inspiration and layout guide.
+                Generate a single, photorealistic, high-quality 3D interior design render.
+                - The focus should be on the specified room: ${roomType}.
+                - The design style must be: ${designStyle}.
+                - The image must be from a human-eye-level perspective, creating a welcoming and realistic atmosphere.
+                Do not show the original floor plan in the output. Create a beautiful CGI image.
+            `;
+            
+            setLoading(true);
+            hideAllStates();
+            loadingState.classList.remove('hidden');
+
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [
+                            { text: userPrompt },
+                            { inline_data: { mime_type: "image/jpeg", data: uploadedFileAsBase64 } }
+                        ]
+                    }],
+                    safety_settings: [
+                        { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                        { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                        { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                        { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+                    ],
+                    generation_config: {
+                        response_modalities: ['IMAGE']
+                    },
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error?.message || `خطأ في الشبكة: ${response.status}`);
+                }
+                
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inline_data)?.inline_data?.data;
+                
+                if (!base64Data) {
+                    const finishReason = result?.candidates?.[0]?.finishReason || 'UNKNOWN';
+                    const safetyRatings = result?.candidates?.[0]?.safetyRatings;
+                    let reasonText = `سبب الإنهاء: ${finishReason}. `;
+                    if(safetyRatings) {
+                         reasonText += `تم تفعيل فلتر الأمان بسبب: ${safetyRatings.map(r => r.category).join(', ')}`;
+                    }
+                    throw new Error(`لم يتمكن النموذج من إنشاء صورة. ${reasonText}`);
+                }
+
+                const imageUrl = `data:image/png;base64,${base64Data}`;
+                resultImage.src = imageUrl;
+                
+                hideAllStates();
+                resultImage.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error generating design:", error);
+                hideAllStates();
+                errorMessage.textContent = error.message;
+                errorState.classList.remove('hidden');
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        function setLoading(isLoading) {
+            generateBtn.disabled = isLoading;
+            btnText.classList.toggle('hidden', isLoading);
+            btnLoader.classList.toggle('hidden', !isLoading);
+        }
+
+        function hideAllStates() {
+            placeholder.classList.add('hidden');
+            loadingState.classList.add('hidden');
+            errorState.classList.add('hidden');
+            resultImage.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
